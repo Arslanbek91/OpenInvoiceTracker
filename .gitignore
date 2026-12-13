@@ -1,0 +1,9 @@
+*.json
+*.csv
+*.sqlite*
+*.db
+*.sql
+.env*
+*.pdf
+__pycache__/
+.DS_Store
