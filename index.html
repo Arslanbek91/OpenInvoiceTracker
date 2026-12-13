@@ -1,0 +1,964 @@
+<!doctype html>
+<html lang="tr">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'"
+  />
+  <title>OpenInvoiceTracker • Faturalar</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f4f6f9;
+      color: #192f43;
+      font: 15px/1.5 system-ui;
+    }
+    header {
+      background: #102d40;
+      color: white;
+    }
+    header > div,
+    main {
+      max-width: 1160px;
+      margin: auto;
+      padding: 24px;
+    }
+    header > div,
+    .bar,
+    nav,
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .bar,
+    header > div {
+      justify-content: space-between;
+    }
+    strong {
+      font-size: 19px;
+      letter-spacing: -0.6px;
+    }
+    strong span {
+      color: #6be1bf;
+    }
+    nav button {
+      color: #c9deeb;
+      background: transparent;
+      border: 0;
+    }
+    nav button.active {
+      color: white;
+      background: #295066;
+    }
+    button,
+    .upload {
+      font: inherit;
+      font-weight: 550;
+      color: #204055;
+      background: white;
+      border: 1px solid #ccd9e1;
+      padding: 9px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    button:hover,
+    .upload:hover {
+      box-shadow: 0 0 0 2px #61c4b3;
+    }
+    .primary {
+      background: #087661;
+      color: white;
+      border-color: #087661;
+    }
+    h1 {
+      font-size: 28px;
+      letter-spacing: -1px;
+    }
+    h2 {
+      font-size: 18px;
+      margin: 4px 0 16px;
+    }
+    .grid {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    }
+    section,
+    article {
+      background: white;
+      border: 1px solid #dfe6ed;
+      border-radius: 15px;
+      padding: 20px;
+      margin: 12px 0;
+    }
+    article {
+      margin: 0;
+    }
+    article b {
+      display: block;
+      font-size: 23px;
+      margin-top: 6px;
+      letter-spacing: -0.6px;
+    }
+    small,
+    label,
+    footer {
+      color: #52697a;
+      font-size: 13px;
+    }
+    input,
+    select {
+      font: inherit;
+      padding: 10px;
+      border: 1px solid #ccd9e1;
+      border-radius: 7px;
+      width: 100%;
+      color: inherit;
+      background: white;
+      min-width: 0;
+    }
+    label input,
+    label select {
+      display: block;
+      margin-top: 4px;
+      font-size: 15px;
+    }
+    .scroll {
+      overflow: auto;
+      margin: 16px 0;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+    th,
+    td {
+      text-align: left;
+      padding: 12px 9px;
+      border-bottom: 1px solid #e6ecf1;
+    }
+    th {
+      font-size: 12px;
+      background: #f2f6f9;
+      color: #50677b;
+    }
+    td input {
+      min-width: 88px;
+    }
+    td:first-child input {
+      min-width: 160px;
+    }
+    .item {
+      margin: 10px 0;
+      background: #fafcfd;
+    }
+    .item .grid {
+      grid-template-columns: 1.6fr 1.4fr 0.8fr 0.8fr 1.2fr 0.7fr;
+    }
+    @media (max-width: 950px) {
+      .item .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .ok,
+    .warn {
+      color: #066352;
+      background: #ddf6ed;
+      border-radius: 6px;
+      padding: 4px 8px;
+    }
+    .warn {
+      color: #98391b;
+      background: #ffe7db;
+    }
+    .empty {
+      text-align: center;
+      padding: 42px 8px;
+    }
+    footer {
+      padding: 12px 0;
+    }
+    #message {
+      color: #a22;
+    }
+    button.link {
+      color: #076959;
+      border: none;
+      padding: 3px;
+      background: none;
+    }
+    form .bar {
+      margin-top: 16px;
+    }
+    #search {
+      max-width: 340px;
+    }
+    @media (max-width: 620px) {
+      main,
+      header > div {
+        padding: 14px;
+      }
+      section,
+      article {
+        padding: 12px;
+      }
+      nav {
+        gap: 2px;
+      }
+      nav button {
+        padding: 8px;
+      }
+      h1 {
+        font-size: 23px;
+      }
+      .grid {
+        gap: 8px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      article b {
+        font-size: 17px;
+        overflow-wrap: anywhere;
+      }
+      .bar {
+        gap: 8px;
+      }
+      table {
+        font-size: 13px;
+      }
+    }
+    @media print {
+      nav,
+      button,
+      .actions,
+      footer,
+      #search,
+      select,
+      .noprint {
+        display: none !important;
+      }
+      header,
+      body {
+        background: white;
+        color: black;
+      }
+      .scroll {
+        overflow: visible;
+      }
+      table {
+        white-space: normal;
+        font-size: 11px;
+      }
+      td input {
+        min-width: 0 !important;
+        border: none;
+        padding: 0;
+      }
+      section {
+        padding: 0;
+        border: none;
+      }
+      main {
+        padding: 0;
+      }
+    }
+  </style>
+  <header>
+    <div>
+      <strong><span>◩</span> OpenInvoice<span>Tracker</span></strong>
+      <nav id="nav"></nav>
+    </div>
+  </header>
+  <main>
+    <div role="alert" id="message"></div>
+    <div id="app"></div>
+    <footer>
+      Yerel sürüm · Kayıtlar bu tarayıcıda tutulur. Düzenli olarak JSON yedeği
+      alın.
+    </footer>
+  </main>
+  <script>
+    "use strict";
+    const $ = (s) => document.querySelector(s),
+      all = (s) => Array.from(document.querySelectorAll(s)),
+      app = $("#app");
+    const esc = (v) =>
+      String(v).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+    const fmt = (n) =>
+      (n / 100).toLocaleString("tr-TR", { style: "currency", currency: "TRY" });
+    const key = "openInvoiceTracker.local.v1",
+      blank = () => ({ invoices: [], contracts: [] });
+    let db = blank(),
+      page = 0,
+      raw = null,
+      locked = false;
+    const pages = ["Faturalar", "Sözleşmeler", "Firmalar", "Veriler"];
+    const fail = (msg) => {
+        throw Error(msg);
+      },
+      check = (b) =>
+        b || fail("Geçersiz veya eksik kayıt. Alanları kontrol edin.");
+    const validText = (x) =>
+      typeof x === "string" && x.trim().length > 0 && x.length <= 160;
+    const validNum = (x, max, min = 1) =>
+      Number.isSafeInteger(x) && x >= min && x <= max;
+    const lower = (s) => s.trim().normalize("NFC").toLocaleLowerCase("tr-TR");
+    const match = (x, y) =>
+      lower(x.name) === lower(y.name) && lower(x.unit) === lower(y.unit);
+    function validate(d) {
+      check(d && Array.isArray(d.contracts) && Array.isArray(d.invoices));
+      const ids = new Set(),
+        nums = new Set();
+      for (const c of d.contracts) {
+        check(
+          validText(c.id) &&
+            !ids.has(c.id) &&
+            validText(c.name) &&
+            validText(c.unit) &&
+            validText(c.title) &&
+            validNum(c.limit, 1e9),
+        );
+        ids.add(c.id);
+      }
+      for (const i of d.invoices) {
+        const n = JSON.stringify([lower(i.firm), lower(i.no)]);
+        if (nums.has(n)) fail("Bu firma ve fatura numarası zaten kayıtlı.");
+        nums.add(n);
+        check(
+          typeof i.date === "string" &&
+            validText(i.id) &&
+            !ids.has(i.id) &&
+            validText(i.firm) &&
+            validText(i.no) &&
+            typeof i.archive === "boolean" &&
+            /^\d{4}-\d\d-\d\d$/.test(i.date) &&
+            new Date(i.date).toISOString().slice(0, 10) === i.date &&
+            Array.isArray(i.lines) &&
+            i.lines.length > 0,
+        );
+        ids.add(i.id);
+        for (const l of i.lines) {
+          check(
+            typeof l.cid === "string" &&
+              validText(l.name) &&
+              validText(l.unit) &&
+              validNum(l.q, 1e9) &&
+              validNum(l.price, 1e8, 0) &&
+              validNum(l.vat, 100, 0),
+          );
+          if (l.cid && !d.contracts.some((c) => c.id === l.cid && match(c, l)))
+            fail("Sözleşmedeki ürün ve birim ile fatura satırı aynı olmalı.");
+        }
+      }
+      check(
+        Number.isSafeInteger(
+          sum(
+            d.invoices.flatMap((i) => i.lines),
+            gross,
+          ),
+        ),
+      );
+      return d;
+    }
+    const sum = (a, f) => a.reduce((t, x, k) => t + f(x, k), 0),
+      net = (l) => Number((BigInt(l.q) * BigInt(l.price) + 500n) / 1000n),
+      tax = (l) => Number((BigInt(net(l)) * BigInt(l.vat) + 50n) / 100n),
+      gross = (l) => net(l) + tax(l);
+    function save(d) {
+      validate(d);
+      if (locked || localStorage.getItem(key) !== raw)
+        fail("Kayıt değişti veya okunamıyor. Sayfayı yenileyin.");
+      let json = JSON.stringify(d);
+      localStorage.setItem(key, json);
+      raw = json;
+      db = d;
+    }
+    function guard(f) {
+      try {
+        $("#message").textContent = "";
+        f();
+      } catch (e) {
+        $("#message").textContent = e.message;
+        window.scrollTo(0, 0);
+      }
+    }
+    const action = (s, fn, cls = "") =>
+      '<button type="button" class="' +
+      cls +
+      '" onclick="' +
+      fn +
+      '">' +
+      s +
+      "</button>";
+    const field = (label, id, val = "", type = "text", attrs = "") =>
+      `<label>${label}<input required maxlength="160" id="${id}" type="${type}" value="${esc(val)}" ${attrs}></label>`;
+    const table = (heads, rows) =>
+      '<div class="scroll"><table><thead><tr>' +
+      heads.map((x) => "<th>" + x + "</th>").join("") +
+      "</tr></thead><tbody>" +
+      rows +
+      "</tbody></table></div>";
+    const cards = (pairs) =>
+      '<div class="grid">' +
+      pairs
+        .map(
+          ([k, v]) =>
+            "<article><small>" + k + "</small><b>" + esc(v) + "</b></article>",
+        )
+        .join("") +
+      "</div>";
+    const title = (t, a = "") =>
+      '<div class="bar"><h1>' +
+      esc(t) +
+      '</h1><div class="actions">' +
+      a +
+      "</div></div>";
+    const active = () => db.invoices.filter((i) => !i.archive);
+    function show(p = 0) {
+      if (!locked) $("#message").textContent = "";
+      page = p;
+      $("#nav").innerHTML = pages
+        .map((x, j) => action(x, "show(" + j + ")", j === p ? "active" : ""))
+        .join("");
+      [list, contracts, firms, data][p]();
+      window.scrollTo(0, 0);
+    }
+    function list() {
+      app.innerHTML =
+        title(
+          "Faturalar",
+          action("CSV indir", "csv()") +
+            action("＋ Yeni fatura", "edit(-1)", "primary"),
+        ) +
+        '<div id="summary"></div><section><div class="bar"><input type="search" id="search" placeholder="Firma, fatura no veya ürün ara" oninput="draw()"><div><select id="view" onchange="draw()"><option>Aktif</option><option>Arşiv</option></select></div></div><div id="results"></div></section>';
+      draw();
+    }
+    function filtered() {
+      let q = lower($("#search").value);
+      return db.invoices
+        .filter(
+          (i) =>
+            i.archive === !!$("#view").selectedIndex &&
+            lower(
+              [i.firm, i.no, ...i.lines.map((l) => l.name)].join(" "),
+            ).includes(q),
+        )
+        .sort((a, b) => b.date.localeCompare(a.date));
+    }
+    function draw() {
+      let a = filtered(),
+        ls = a.flatMap((i) => i.lines);
+      $("#summary").innerHTML = cards([
+        ["Fatura sayısı", a.length],
+        ["KDV hariç", fmt(sum(ls, net))],
+        ["KDV", fmt(sum(ls, tax))],
+        ["Genel toplam", fmt(sum(ls, gross))],
+      ]);
+      $("#results").innerHTML = a.length
+        ? table(
+            ["Fatura no", "Tarih", "Firma", "Kalem", "KDV dahil", ""],
+            a
+              .map(
+                (i) =>
+                  `<tr><td>${action(esc(i.no), "detail(" + db.invoices.indexOf(i) + ")", "link")}</td><td>${i.date.split("-").reverse().join(".")}</td><td>${esc(i.firm)}</td><td>${i.lines.length}</td><td>${fmt(sum(i.lines, gross))}</td><td>${action(i.archive ? "Geri al" : "Arşivle", "toggle(" + db.invoices.indexOf(i) + ")")}</td></tr>`,
+              )
+              .join(""),
+          )
+        : '<div class="empty"><h2>' +
+          (db.invoices.length
+            ? "Eşleşen fatura yok"
+            : "İlk faturanızı ekleyin") +
+          "</h2>" +
+          (!db.invoices.length && !db.contracts.length
+            ? action("Örnek verileri yükle", "demo()")
+            : "") +
+          "</div>";
+    }
+    function toggle(j) {
+      guard(() => {
+        let d = structuredClone(db);
+        d.invoices[j].archive = !d.invoices[j].archive;
+        save(d);
+        draw();
+      });
+    }
+    const uid = () =>
+      Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) =>
+        n.toString(16).padStart(2, "0"),
+      ).join("");
+    function edit(j) {
+      let i = db.invoices[j] || {
+        no: "",
+        firm: "",
+        date: new Date().toLocaleDateString("sv-SE"),
+        lines: [{}],
+      };
+      app.innerHTML =
+        title(
+          j < 0 ? "Yeni fatura" : "Faturayı düzenle",
+          action("Vazgeç", "show()"),
+        ) +
+        `<form id="entry"><section><div class="grid">${field("Firma", "firm", i.firm)}${field("Fatura no", "no", i.no)}${field("Tarih", "date", i.date, "date")}</div></section><section><h2>Fatura kalemleri</h2><div id="lines"></div>${action("＋ Kalem ekle", "line()")}<div class="bar"><b id="total"></b><button class="primary">Kaydet</button></div></section></form>`;
+      i.lines.forEach(line);
+      calc();
+      $("#entry").oninput = calc;
+      $("#entry").onsubmit = (e) => {
+        e.preventDefault();
+        guard(() => {
+          let d = structuredClone(db);
+          d.invoices[j < 0 ? d.invoices.length : j] = {
+            id: i.id || uid(),
+            archive: i.archive || false,
+            no: $("#no").value.trim(),
+            firm: $("#firm").value.trim(),
+            date: $("#date").value,
+            lines: readLines(),
+          };
+          save(d);
+          show();
+        });
+      };
+    }
+    function line(l = {}) {
+      let row = document.createElement("article");
+      row.className = "item";
+      row.innerHTML = `<div class="grid"><label>Sözleşme<select class="cid"><option value="">Bağımsız</option>${db.contracts.map((c) => '<option value="' + esc(c.id) + '" ' + (c.id === l.cid ? "selected" : "") + ">" + esc(c.title + " · " + c.name) + "</option>").join("")}</select></label>${[
+        ["Ürün", "name", l.name || ""],
+        ["Birim", "unit", l.unit || "Adet"],
+        [
+          "Miktar",
+          "q",
+          l.q / 1000 || 1,
+          'min=".001" max="1000000" step=".001"',
+        ],
+        [
+          "Birim fiyat (₺, KDV hariç)",
+          "price",
+          l.price == null ? "" : l.price / 100,
+          'min="0" max="1000000" step=".01"',
+        ],
+        ["KDV (%)", "vat", l.vat ?? 20, 'min="0" max="100" step="1"'],
+      ]
+        .map(
+          ([label, k, v, a]) =>
+            "<label>" +
+            label +
+            '<input required maxlength="160" class="' +
+            k +
+            '" value="' +
+            esc(v) +
+            '" ' +
+            (a ? 'type="number" ' + a : "") +
+            "></label>",
+        )
+        .join(
+          "",
+        )}</div><div class="bar"><small></small><button type="button" class="remove">Satırı kaldır</button></div>`;
+      $("#lines").append(row);
+      row.querySelector(".cid").onchange = (e) => {
+        let c = db.contracts.find((c) => c.id === e.target.value);
+        if (c)
+          for (let k of ["name", "unit"])
+            row.querySelector("." + k).value = c[k];
+      };
+      row.querySelector(".remove").onclick = () => {
+        if (all(".item").length > 1) {
+          row.remove();
+          calc();
+        }
+      };
+    }
+    function readLines() {
+      return all(".item").map((r) => {
+        let v = (k) => r.querySelector("." + k).value.trim();
+        return {
+          cid: v("cid"),
+          name: v("name"),
+          unit: v("unit"),
+          q: Math.round(+v("q") * 1000),
+          price: Math.round(+v("price") * 100),
+          vat: +v("vat"),
+        };
+      });
+    }
+    function calc() {
+      let ls = readLines();
+      if (ls.some((l) => ![l.q, l.price, l.vat].every(Number.isSafeInteger)))
+        return;
+      all(".item small").forEach((x, j) => (x.textContent = fmt(gross(ls[j]))));
+      $("#total").textContent =
+        ls.length + " kalem · KDV dahil " + fmt(sum(ls, gross));
+    }
+    function detail(j) {
+      let i = db.invoices[j];
+      app.innerHTML =
+        title(
+          i.no,
+          action("Geri", "show()") +
+            action("Düzenle", "edit(" + j + ")") +
+            action("Yazdır", "print()") +
+            action("Teklife aktar", "compare(" + j + ")", "primary"),
+        ) +
+        "<section><h2>" +
+        esc(i.firm) +
+        " · " +
+        i.date +
+        "</h2>" +
+        table(
+          ["Ürün", "Miktar", "Birim fiyat", "KDV hariç", "KDV", "Toplam"],
+          i.lines
+            .map(
+              (l) =>
+                `<tr><td>${esc(l.name)}</td><td>${l.q / 1000} ${esc(l.unit)}</td><td>${fmt(l.price)}</td><td>${fmt(net(l))}</td><td>%${l.vat} · ${fmt(tax(l))}</td><td>${fmt(gross(l))}</td></tr>`,
+            )
+            .join(""),
+        ) +
+        '<h2 class="num">Genel toplam ' +
+        fmt(sum(i.lines, gross)) +
+        "</h2></section>";
+    }
+    function compare(j) {
+      let i = db.invoices[j];
+      app.innerHTML =
+        title(
+          "Teklif karşılaştırması",
+          action("Faturaya dön", "detail(" + j + ")") +
+            action("Yazdır", "print()", "primary"),
+        ) +
+        "<section><h2>" +
+        esc(i.no) +
+        ' · KDV hariç birim fiyatlar (₺)</h2><div class="grid">' +
+        [0, 1, 2]
+          .map((n) => field("Firma " + (n + 1), "f" + n, n ? "" : i.firm))
+          .join("") +
+        "</div>" +
+        table(
+          ["Ürün", "Miktar", "Firma 1", "Firma 2", "Firma 3"],
+          i.lines
+            .map(
+              (l) =>
+                "<tr><td>" +
+                esc(l.name) +
+                "</td><td>" +
+                l.q / 1000 +
+                " " +
+                esc(l.unit) +
+                "</td>" +
+                [0, 1, 2]
+                  .map(
+                    (n) =>
+                      '<td><input class="p' +
+                      n +
+                      '" type="number" min="0" max="1000000" step=".01" required value="' +
+                      (n ? "" : l.price / 100) +
+                      '"></td>',
+                  )
+                  .join("") +
+                "</tr>",
+            )
+            .join(""),
+        ) +
+        '<div id="offers"></div><p class="noprint">Teklif taslağı geçicidir. Ayrılmadan önce yazdırabilir veya PDF olarak kaydedebilirsiniz.</p></section>';
+      let update = () => {
+        let values = [0, 1, 2].map((n) => {
+          let inputs = all(".p" + n);
+          return inputs.every((x) => x.validity.valid)
+            ? sum(i.lines, (l, k) =>
+                net({ ...l, price: Math.round(inputs[k].value * 100) }),
+              )
+            : null;
+        });
+        $("#offers").innerHTML = cards(
+          values.map((v, n) => [
+            $("#f" + n).value.trim() || "Firma " + (n + 1),
+            v === null
+              ? "Eksik"
+              : fmt(v) +
+                (values.every((x) => x !== null) && Math.min(...values) === v
+                  ? " ✓"
+                  : ""),
+          ]),
+        );
+      };
+      $("section").oninput = update;
+      update();
+    }
+    function contracts() {
+      app.innerHTML =
+        title("Sözleşmeler") +
+        '<section><h2>Yeni sözleşme kalemi</h2><form id="contract"><div class="grid">' +
+        field("Sözleşme adı", "title") +
+        field("Ürün", "product") +
+        field("Birim", "unit", "Adet") +
+        field(
+          "Sözleşme miktarı",
+          "limit",
+          "",
+          "number",
+          'min=".001" max="1000000" step=".001"',
+        ) +
+        '</div><div class="bar"><small>Her ürün için bir kalem oluşturun. Yalnızca aktif faturalar bakiyeden düşülür.</small><button class="primary">Kalem ekle</button></div></form></section><section>' +
+        table(
+          ["Sözleşme", "Ürün", "Birim", "Taahhüt", "Alınan", "Kalan"],
+          db.contracts
+            .map((c) => {
+              let used = sum(
+                  active()
+                    .flatMap((i) => i.lines)
+                    .filter((l) => l.cid === c.id),
+                  (l) => l.q,
+                ),
+                left = c.limit - used;
+              return (
+                "<tr><td>" +
+                esc(c.title) +
+                "</td><td>" +
+                esc(c.name) +
+                "</td><td>" +
+                esc(c.unit) +
+                "</td><td>" +
+                c.limit / 1000 +
+                "</td><td>" +
+                used / 1000 +
+                '</td><td><span class="' +
+                (left < 0 ? "warn" : "ok") +
+                '">' +
+                Math.abs(left) / 1000 +
+                (left < 0 ? " aşım" : "") +
+                "</span></td></tr>"
+              );
+            })
+            .join(""),
+        ) +
+        "</section>";
+      $("#contract").onsubmit = (e) => {
+        e.preventDefault();
+        guard(() => {
+          let d = structuredClone(db);
+          d.contracts.push({
+            id: uid(),
+            name: $("#product").value.trim(),
+            title: $("#title").value.trim(),
+            unit: $("#unit").value.trim(),
+            limit: Math.round($("#limit").value * 1000),
+          });
+          save(d);
+          contracts();
+        });
+      };
+    }
+    function firms() {
+      let m = new Map();
+      for (let i of active()) {
+        let k = lower(i.firm);
+        if (!m.has(k)) m.set(k, { name: i.firm, n: 0, t: 0 });
+        let f = m.get(k);
+        f.n++;
+        f.t += sum(i.lines, gross);
+      }
+      app.innerHTML =
+        title("Firmalar", action("Yazdır", "print()")) +
+        "<section>" +
+        table(
+          ["Firma", "Aktif fatura", "KDV dahil"],
+          [...m.values()]
+            .sort((a, b) => b.t - a.t)
+            .map(
+              (f) =>
+                "<tr><td>" +
+                esc(f.name) +
+                "</td><td>" +
+                f.n +
+                "</td><td>" +
+                fmt(f.t) +
+                "</td></tr>",
+            )
+            .join(""),
+        ) +
+        "</section>";
+    }
+    function download(name, txt) {
+      let a = document.createElement("a");
+      a.href = URL.createObjectURL(
+        new Blob([txt], { type: "application/octet-stream" }),
+      );
+      a.download = name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    }
+    function csv() {
+      let rows = [
+        [
+          "Tarih",
+          "Fatura",
+          "Firma",
+          "Ürün",
+          "Birim",
+          "Miktar",
+          "Birim fiyat",
+          "KDV %",
+          "Net",
+          "KDV",
+          "Toplam",
+        ],
+      ];
+      for (let i of filtered())
+        for (let l of i.lines)
+          rows.push([
+            i.date,
+            i.no,
+            i.firm,
+            l.name,
+            l.unit,
+            l.q / 1000,
+            l.price / 100,
+            l.vat,
+            net(l) / 100,
+            tax(l) / 100,
+            gross(l) / 100,
+          ]);
+      download(
+        "faturalar.csv",
+        "\uFEFF" +
+          rows
+            .map((r) =>
+              r
+                .map(
+                  (v) =>
+                    '"' +
+                    (typeof v === "number"
+                      ? String(v).replace(".", ",")
+                      : v
+                          .replace(/^[\s]*[=+@-]/, "'$&")
+                          .replaceAll('"', '""')) +
+                    '"',
+                )
+                .join(";"),
+            )
+            .join("\r\n"),
+      );
+    }
+    function data() {
+      app.innerHTML =
+        title("Yerel veriler") +
+        `<section><h2>Yedekleme</h2><p>Bu uygulama çevrimdışı çalışır. Tarayıcı temizlenirse kayıtlar kaybolabilir. Yedekler şifrelenmez.</p><div class="actions">${action("JSON yedeği al", "download('yedek.json',JSON.stringify(db))", "primary")}<label class="upload">JSON yedeğini aç<input hidden style="display:none" type="file" accept=".json" id="restore"></label></div></section><section><h2>Örnek çalışma alanı</h2><p>Örnek kayıtlar yalnızca boş bir çalışma alanına yüklenir.</p>${action("Örnek verileri yükle", "demo()")} ${action("Yerel kayıtları temizle", "resetLocal()")}</section>`;
+      $("#restore").onchange = async (e) => {
+        let f = e.target.files[0];
+        if (!f) return;
+        try {
+          check(f.size <= 5000000);
+          let d = validate(JSON.parse(await f.text()));
+          if (
+            confirm(
+              d.invoices.length +
+                " fatura ve " +
+                d.contracts.length +
+                " sözleşme kalemi mevcut yerel kayıtların yerini alacak. Devam edilsin mi?",
+            )
+          ) {
+            save(d);
+            show();
+          }
+        } catch {
+          $("#message").textContent =
+            "Yedek yüklenemedi. Dosya biçimini ve tarayıcı alanını kontrol edin.";
+        }
+      };
+    }
+    function resetLocal() {
+      guard(() => {
+        if (
+          prompt("Bu sürümdeki tüm yerel kayıtları silmek için SİL yazın.") ===
+          "SİL"
+        ) {
+          save(blank());
+          show();
+        }
+      });
+    }
+    function demo() {
+      guard(() => {
+        if (db.invoices.length || db.contracts.length)
+          fail("Örnekler için boş bir çalışma alanı gerekiyor.");
+        save({
+          contracts: [
+            {
+              id: "sample",
+              title: "Ofis sarf malzemeleri",
+              name: "A4 kâğıt",
+              unit: "Paket",
+              limit: 50000,
+            },
+          ],
+          invoices: [
+            {
+              id: "a",
+              no: "DEMO-001",
+              firm: "Örnek Kırtasiye",
+              date: "2026-01-12",
+              archive: false,
+              lines: [
+                {
+                  cid: "sample",
+                  name: "A4 kâğıt",
+                  unit: "Paket",
+                  q: 12500,
+                  price: 10000,
+                  vat: 20,
+                },
+                {
+                  cid: "",
+                  name: "Klasör",
+                  unit: "Adet",
+                  q: 4000,
+                  price: 2500,
+                  vat: 20,
+                },
+              ],
+            },
+            {
+              id: "b",
+              no: "DEMO-002",
+              firm: "Örnek Tedarik",
+              date: "2026-01-15",
+              archive: false,
+              lines: [
+                {
+                  cid: "",
+                  name: "Dosya",
+                  unit: "Adet",
+                  q: 10000,
+                  price: 950,
+                  vat: 20,
+                },
+              ],
+            },
+          ],
+        });
+        show();
+      });
+    }
+    try {
+      raw = localStorage.getItem(key);
+      if (raw !== null) db = validate(JSON.parse(raw));
+    } catch {
+      locked = true;
+      $("#message").textContent =
+        "Tarayıcı kayıtlarına erişilemedi. Yazma kapalı.";
+    }
+    show();
+  </script>
+</html>
